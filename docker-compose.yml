@@ -1,0 +1,13 @@
+version: "3.9"
+
+services:
+  zeppelin:
+    image: apache/zeppelin:0.10.1
+    container_name: zeppelin
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./notebooks:/zeppelin/notebook
+    environment:
+      ZEPPELIN_NOTEBOOK_DIR: /zeppelin/notebook
+    restart: unless-stopped

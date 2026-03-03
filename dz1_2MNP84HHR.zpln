@@ -1,0 +1,219 @@
+﻿{
+  "paragraphs": [
+    {
+      "text": "%spark.pyspark from pyspark.sql import functions as F\r\nusers = spark.createDataFrame(\r\n[ (\"u1\", \"Berlin\"),\r\n(\"u2\", \"Berlin\"),\r\n(\"u3\", \"Munich\"),\r\n(\"u4\", \"Hamburg\"), ],\r\n[\"user_id\", \"city\"] )\r\norders = spark.createDataFrame(\r\n[ (\"o1\", \"u1\", \"p1\", 2, 10.0),\r\n(\"o2\", \"u1\", \"p2\", 1, 30.0),\r\n(\"o3\", \"u2\", \"p1\", 1, 10.0),\r\n(\"o4\", \"u2\", \"p3\", 5, 7.0),\r\n(\"o5\", \"u3\", \"p2\", 3, 30.0),\r\n(\"o6\", \"u3\", \"p3\", 1, 7.0),\r\n(\"o7\", \"u4\", \"p1\", 10, 10.0), ],\r\n[\"order_id\", \"user_id\", \"product_id\", \"qty\", \"price\"] )\r\nproducts = spark.createDataFrame(\r\n[ (\"p1\", \"Ring VOLA\"),\r\n(\"p2\", \"Ring POROG\"),\r\n(\"p3\", \"Ring TISHINA\"), ],\r\n[\"product_id\", \"product_name\"] )\r\nusers.show() \r\norders.show() \r\nproducts.show()",
+      "user": "anonymous",
+      "dateUpdated": "2026-03-02T23:57:27+0000",
+      "progress": 0,
+      "config": {
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionKey": "TAB",
+          "completionSupport": true
+        },
+        "colWidth": 12,
+        "editorMode": "ace/mode/python",
+        "fontSize": 9,
+        "results": {},
+        "enabled": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {
+        "code": "SUCCESS",
+        "msg": [
+          {
+            "type": "TEXT",
+            "data": "+-------+-------+\n|user_id|   city|\n+-------+-------+\n|     u1| Berlin|\n|     u2| Berlin|\n|     u3| Munich|\n|     u4|Hamburg|\n+-------+-------+\n\n+--------+-------+----------+---+-----+\n|order_id|user_id|product_id|qty|price|\n+--------+-------+----------+---+-----+\n|      o1|     u1|        p1|  2| 10.0|\n|      o2|     u1|        p2|  1| 30.0|\n|      o3|     u2|        p1|  1| 10.0|\n|      o4|     u2|        p3|  5|  7.0|\n|      o5|     u3|        p2|  3| 30.0|\n|      o6|     u3|        p3|  1|  7.0|\n|      o7|     u4|        p1| 10| 10.0|\n+--------+-------+----------+---+-----+\n\n+----------+------------+\n|product_id|product_name|\n+----------+------------+\n|        p1|   Ring VOLA|\n|        p2|  Ring POROG|\n|        p3|Ring TISHINA|\n+----------+------------+\n\n"
+          }
+        ]
+      },
+      "apps": [],
+      "runtimeInfos": {
+        "jobUrl": {
+          "propertyName": "jobUrl",
+          "label": "SPARK JOB",
+          "tooltip": "View in Spark web UI",
+          "group": "spark",
+          "values": [
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=0",
+              "$$hashKey": "object:6024"
+            },
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=1",
+              "$$hashKey": "object:6025"
+            },
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=2",
+              "$$hashKey": "object:6026"
+            },
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=3",
+              "$$hashKey": "object:6027"
+            },
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=4",
+              "$$hashKey": "object:6028"
+            },
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=5",
+              "$$hashKey": "object:6029"
+            },
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=6",
+              "$$hashKey": "object:6030"
+            },
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=7",
+              "$$hashKey": "object:6031"
+            },
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=8",
+              "$$hashKey": "object:6032"
+            }
+          ],
+          "interpreterSettingId": "spark"
+        }
+      },
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_1772492921147_1124777518",
+      "id": "paragraph_1772492921147_1124777518",
+      "dateCreated": "2026-03-02T23:08:41+0000",
+      "dateStarted": "2026-03-02T23:57:27+0000",
+      "dateFinished": "2026-03-02T23:57:37+0000",
+      "status": "FINISHED",
+      "focus": true,
+      "$$hashKey": "object:5518"
+    },
+    {
+      "text": "%spark.pyspark\r\nfrom pyspark.sql import functions as F\r\nfrom pyspark.sql.window import Window\r\n\r\norders_with_revenue = orders.withColumn(\"revenue\", F.col(\"qty\") * F.col(\"price\"))\r\n\r\ndf = orders_with_revenue.join(users, \"user_id\", \"inner\")\r\ndf = df.join(products, \"product_id\", \"inner\")\r\n\r\nmetrics_df = df.groupBy(\"city\", \"product_id\", \"product_name\").agg(\r\n    F.count(\"order_id\").alias(\"orders_cnt\"),\r\n    F.sum(\"qty\").alias(\"qty_sum\"),\r\n    F.sum(\"revenue\").alias(\"revenue_sum\")\r\n)\r\nwindow_spec = Window.partitionBy(\"city\").orderBy(F.col(\"revenue_sum\").desc())\r\nranked_df = metrics_df.withColumn(\"rank\", F.row_number().over(window_spec))\r\n\r\ntop_products_df = ranked_df.filter(F.col(\"rank\") <= 2).drop(\"rank\")\r\n\r\noutput_path_hdfs = \"/tmp/sandbox_zeppelin/mart_city_top_products/\"\r\n\r\ntop_products_df.write \\\r\n    .mode(\"overwrite\") \\\r\n    .format(\"parquet\") \\\r\n    .save(output_path_hdfs)\r\n\r\nread_df = spark.read.parquet(output_path_hdfs)\r\nread_df.show()",
+      "user": "anonymous",
+      "dateUpdated": "2026-03-03T00:12:36+0000",
+      "progress": 0,
+      "config": {
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionKey": "TAB",
+          "completionSupport": true
+        },
+        "colWidth": 12,
+        "editorMode": "ace/mode/python",
+        "fontSize": 9,
+        "results": {},
+        "enabled": true
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {
+        "jobUrl": {
+          "propertyName": "jobUrl",
+          "label": "SPARK JOB",
+          "tooltip": "View in Spark web UI",
+          "group": "spark",
+          "values": [
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=17",
+              "$$hashKey": "object:6604"
+            },
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=18",
+              "$$hashKey": "object:6605"
+            },
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=19",
+              "$$hashKey": "object:6606"
+            },
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=21",
+              "$$hashKey": "object:6607"
+            },
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=22",
+              "$$hashKey": "object:6608"
+            },
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=23",
+              "$$hashKey": "object:6609"
+            },
+            {
+              "jobUrl": "http://33b41db68f79:4040/jobs/job?id=24",
+              "$$hashKey": "object:6610"
+            }
+          ],
+          "interpreterSettingId": "spark"
+        }
+      },
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_1772496391877_1108486632",
+      "id": "paragraph_1772496391877_1108486632",
+      "dateCreated": "2026-03-03T00:06:31+0000",
+      "status": "FINISHED",
+      "focus": true,
+      "$$hashKey": "object:6144",
+      "dateFinished": "2026-03-03T00:12:38+0000",
+      "dateStarted": "2026-03-03T00:12:36+0000",
+      "results": {
+        "code": "SUCCESS",
+        "msg": [
+          {
+            "type": "TEXT",
+            "data": "+-------+----------+------------+----------+-------+-----------+\n|   city|product_id|product_name|orders_cnt|qty_sum|revenue_sum|\n+-------+----------+------------+----------+-------+-----------+\n| Berlin|        p3|Ring TISHINA|         1|      5|       35.0|\n| Berlin|        p1|   Ring VOLA|         2|      3|       30.0|\n|Hamburg|        p1|   Ring VOLA|         1|     10|      100.0|\n| Munich|        p2|  Ring POROG|         1|      3|       90.0|\n| Munich|        p3|Ring TISHINA|         1|      1|        7.0|\n+-------+----------+------------+----------+-------+-----------+\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "text": "%spark.pyspark\n",
+      "user": "anonymous",
+      "dateUpdated": "2026-03-02T23:09:10+0000",
+      "progress": 0,
+      "config": {
+        "colWidth": 12,
+        "fontSize": 9,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionKey": "TAB",
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python"
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_1772492950315_290309309",
+      "id": "paragraph_1772492950315_290309309",
+      "dateCreated": "2026-03-02T23:09:10+0000",
+      "status": "READY",
+      "$$hashKey": "object:5519"
+    }
+  ],
+  "name": "dz1",
+  "id": "2MNP84HHR",
+  "defaultInterpreterGroup": "spark",
+  "version": "0.10.1",
+  "noteParams": {},
+  "noteForms": {},
+  "angularObjects": {},
+  "config": {
+    "isZeppelinNotebookCronEnable": false,
+    "looknfeel": "default",
+    "personalizedMode": "false"
+  },
+  "info": {},
+  "path": "/dz1"
+}
